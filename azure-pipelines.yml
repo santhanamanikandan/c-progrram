@@ -1,0 +1,89 @@
+# Playwright UI tests — nightly at 10:00 PM Indian Standard Time (IST)
+# IST = UTC+5:30 → 10:00 PM IST = 16:30 UTC
+
+
+# Removed PR & CRON Schedules and commented trigger due to pipeline execution limit, 
+# who ever works on the pipeline please check the trigger for respective branch and change the branch inclusions
+trigger:
+  branches:
+    include:
+      - '*'
+
+pool:
+  vmImage: "ubuntu-latest"
+
+variables:
+  CI: "true"
+  TEST_ENV: "qa"
+
+stages:
+  - stage: Test
+    displayName: "Automated Tests"
+    jobs:
+      - job: Automation
+        displayName: "Run Automated test suite"
+        timeoutInMinutes: 180
+        steps:
+          - checkout: self
+
+          - task: NodeTool@0
+            displayName: "Use Node.js LTS"
+            inputs:
+              versionSpec: "20.x"
+
+          - script: npm ci
+            displayName: "Install npm dependencies"
+
+          - script: npm run validate
+            displayName: "Validate framework"
+            env:
+              CI: true
+              TEST_ENV: qa
+
+          - script: npx playwright install --with-deps
+            displayName: "Install Playwright browsers"
+
+          - script: npm run test:smoke
+            displayName: "Run smoke Playwright tests"
+            env:
+              CI: true
+              TEST_ENV: qa
+
+          - bash: |
+              if [ -d playwright-report ]; then
+                echo "##vso[task.setvariable variable=playwrightReportExists]true"
+              else
+                echo "##vso[task.setvariable variable=playwrightReportExists]false"
+              fi
+              if [ -d allure-results ]; then
+                echo "##vso[task.setvariable variable=allureResultsExists]true"
+              else
+                echo "##vso[task.setvariable variable=allureResultsExists]false"
+              fi
+            displayName: "Check report folders"
+            condition: always()
+
+          - task: PublishTestResults@2
+            displayName: "Publish JUnit test results"
+            condition: always()
+            inputs:
+              testResultsFormat: "JUnit"
+              testResultsFiles: "test-results/junit-results.xml"
+              failTaskOnFailedTests: false
+              testRunTitle: "ICM Playwright tests"
+
+          - task: PublishPipelineArtifact@1
+            displayName: "Publish Automated HTML report"
+            condition: and(always(), eq(variables['playwrightReportExists'], 'true'))
+            inputs:
+              targetPath: "playwright-report"
+              artifact: "playwright-report"
+              publishLocation: "pipeline"
+
+          - task: PublishPipelineArtifact@1
+            displayName: "Publish Allure results"
+            condition: and(always(), eq(variables['allureResultsExists'], 'true'))
+            inputs:
+              targetPath: "allure-results"
+              artifact: "allure-results"
+              publishLocation: "pipeline"

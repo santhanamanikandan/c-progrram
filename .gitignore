@@ -1,55 +1,33 @@
-# Prerequisites
-*.d
+# Dependencies
+node_modules/
 
-# Object files
-*.o
-*.ko
-*.obj
-*.elf
+# Environment secrets
+environments/.env.*
+!environments/.env.example
+!environments/.env.qa
 
-# Linker output
-*.ilk
-*.map
-*.exp
+# Authentication state
+.auth/
+playwright/.auth/
 
-# Precompiled Headers
-*.gch
-*.pch
+# Playwright and Allure output
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+allure-results/
+allure-report/
+screenshots/
 
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
+# Build and IDE
+coverage/
+dist/
+.vscode/
+.idea/
 
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
-*.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
-
-# debug information files
-*.dwo
+# Playwright
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+outputs/

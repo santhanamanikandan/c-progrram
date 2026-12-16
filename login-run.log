@@ -1,0 +1,284 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+Running 18 tests using 1 worker
+
+(node:27772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [external-login-chromium] › tests/LoginUser/externaluserlogin.spec.ts:18:5 › TC_EXT_001: Verify successful External Portal login with valid credentials @smoke (2.2m)
+  ✓   2 [external-login-chromium] › tests/LoginUser/externaluserlogin.spec.ts:35:5 › TC_EXT_002: Verify login fails with an invalid username (2.2m)
+  ✓   3 [external-login-chromium] › tests/LoginUser/externaluserlogin.spec.ts:50:5 › TC_EXT_003: Verify login fails with an invalid password (2.2m)
+  ✓   4 [external-login-chromium] › tests/LoginUser/externaluserlogin.spec.ts:63:5 › TC_EXT_004: Verify login fails when username and password are blank (2.2m)
+  ✓   5 [external-login-chromium] › tests/LoginUser/externaluserlogin.spec.ts:81:5 › TC_EXT_005: Verify login fails when the username field is blank (2.5m)
+  ✓   6 [external-login-chromium] › tests/LoginUser/externaluserlogin.spec.ts:98:5 › TC_EXT_006: Verify login fails when the password field is blank (2.3m)
+(node:37031) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 [admin-login-chromium] › tests/LoginUser/adminUserLogin.spec.ts:20:5 › TC_AUTH_001: Verify successful Admin Portal login with valid credentials @smoke (2.4m)
+  ✓   8 [admin-login-chromium] › tests/LoginUser/adminUserLogin.spec.ts:40:5 › TC_AUTH_002: Verify login fails with an invalid username (2.2m)
+  ✓   9 [admin-login-chromium] › tests/LoginUser/adminUserLogin.spec.ts:55:5 › TC_AUTH_003: Verify login fails with an invalid password (2.3m)
+  ✓  10 [admin-login-chromium] › tests/LoginUser/adminUserLogin.spec.ts:72:5 › TC_AUTH_004: Verify login fails when username and password are blank (2.9m)
+  ✓  11 [admin-login-chromium] › tests/LoginUser/adminUserLogin.spec.ts:83:5 › TC_AUTH_005: Verify login fails when the username field is blank (2.2m)
+  ✓  12 [admin-login-chromium] › tests/LoginUser/adminUserLogin.spec.ts:95:5 › TC_AUTH_006: Verify login fails when the password field is blank (2.5m)
+(node:46858) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  13 [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:21:5 › TC_TENANT_001: Verify successful Tenant Portal login with valid credentials @smoke (2.1m)
+(node:48240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  14 [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:41:5 › TC_TENANT_002: Verify login fails with an invalid username (2.1m)
+(node:49631) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  15 [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:55:5 › TC_TENANT_003: Verify login fails with an invalid password (2.1m)
+(node:51013) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  16 [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:72:5 › TC_TENANT_004: Verify login fails when username and password are blank (2.1m)
+(node:52442) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  17 [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:82:5 › TC_TENANT_005: Verify login fails when the username field is blank (2.1m)
+(node:53809) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  18 [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:93:5 › TC_TENANT_006: Verify login fails when the password field is blank (2.1m)
+
+
+  1) [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:21:5 › TC_TENANT_001: Verify successful Tenant Portal login with valid credentials @smoke 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3001/
+    Call log:
+      - navigating to "http://localhost:3001/", waiting until "domcontentloaded"
+
+
+       at ../pages/LoginPage.ts:46
+
+      44 |
+      45 |   async goto(url: string): Promise<void> {
+    > 46 |     await this.page.goto(url, {
+         |                     ^
+      47 |       waitUntil: "domcontentloaded",
+      48 |       timeout: 60_000,
+      49 |     });
+        at LoginPage.goto (/Users/apple/ICM/automation/pages/LoginPage.ts:46:21)
+        at LoginUtility.loginWithMicrosoft (/Users/apple/ICM/automation/utils/LoginUtility.ts:14:24)
+        at /Users/apple/ICM/automation/tests/LoginUser/tenantUserLogin.spec.ts:25:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--03c78-ogin-with-valid-credentials-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--03c78-ogin-with-valid-credentials-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/LoginUser-tenantUserLogin--03c78-ogin-with-valid-credentials-chromium/error-context.md
+
+    attachment #6: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--03c78-ogin-with-valid-credentials-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/LoginUser-tenantUserLogin--03c78-ogin-with-valid-credentials-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:41:5 › TC_TENANT_002: Verify login fails with an invalid username 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3001/
+    Call log:
+      - navigating to "http://localhost:3001/", waiting until "domcontentloaded"
+
+
+       at ../pages/LoginPage.ts:46
+
+      44 |
+      45 |   async goto(url: string): Promise<void> {
+    > 46 |     await this.page.goto(url, {
+         |                     ^
+      47 |       waitUntil: "domcontentloaded",
+      48 |       timeout: 60_000,
+      49 |     });
+        at LoginPage.goto (/Users/apple/ICM/automation/pages/LoginPage.ts:46:21)
+        at openMicrosoftSignIn (/Users/apple/ICM/automation/fixtures/login.fixture.ts:20:34)
+        at /Users/apple/ICM/automation/tests/LoginUser/tenantUserLogin.spec.ts:46:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--67bb7-ls-with-an-invalid-username-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--67bb7-ls-with-an-invalid-username-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/LoginUser-tenantUserLogin--67bb7-ls-with-an-invalid-username-chromium/error-context.md
+
+    attachment #6: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--67bb7-ls-with-an-invalid-username-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/LoginUser-tenantUserLogin--67bb7-ls-with-an-invalid-username-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:55:5 › TC_TENANT_003: Verify login fails with an invalid password 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3001/
+    Call log:
+      - navigating to "http://localhost:3001/", waiting until "domcontentloaded"
+
+
+       at ../pages/LoginPage.ts:46
+
+      44 |
+      45 |   async goto(url: string): Promise<void> {
+    > 46 |     await this.page.goto(url, {
+         |                     ^
+      47 |       waitUntil: "domcontentloaded",
+      48 |       timeout: 60_000,
+      49 |     });
+        at LoginPage.goto (/Users/apple/ICM/automation/pages/LoginPage.ts:46:21)
+        at openMicrosoftSignIn (/Users/apple/ICM/automation/fixtures/login.fixture.ts:20:34)
+        at /Users/apple/ICM/automation/tests/LoginUser/tenantUserLogin.spec.ts:60:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--51552-ls-with-an-invalid-password-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--51552-ls-with-an-invalid-password-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/LoginUser-tenantUserLogin--51552-ls-with-an-invalid-password-chromium/error-context.md
+
+    attachment #6: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--51552-ls-with-an-invalid-password-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/LoginUser-tenantUserLogin--51552-ls-with-an-invalid-password-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:72:5 › TC_TENANT_004: Verify login fails when username and password are blank 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3001/
+    Call log:
+      - navigating to "http://localhost:3001/", waiting until "domcontentloaded"
+
+
+       at ../pages/LoginPage.ts:46
+
+      44 |
+      45 |   async goto(url: string): Promise<void> {
+    > 46 |     await this.page.goto(url, {
+         |                     ^
+      47 |       waitUntil: "domcontentloaded",
+      48 |       timeout: 60_000,
+      49 |     });
+        at LoginPage.goto (/Users/apple/ICM/automation/pages/LoginPage.ts:46:21)
+        at openMicrosoftSignIn (/Users/apple/ICM/automation/fixtures/login.fixture.ts:20:34)
+        at /Users/apple/ICM/automation/tests/LoginUser/tenantUserLogin.spec.ts:75:38
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--3c187-name-and-password-are-blank-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--3c187-name-and-password-are-blank-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/LoginUser-tenantUserLogin--3c187-name-and-password-are-blank-chromium/error-context.md
+
+    attachment #6: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--3c187-name-and-password-are-blank-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/LoginUser-tenantUserLogin--3c187-name-and-password-are-blank-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:82:5 › TC_TENANT_005: Verify login fails when the username field is blank 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3001/
+    Call log:
+      - navigating to "http://localhost:3001/", waiting until "domcontentloaded"
+
+
+       at ../pages/LoginPage.ts:46
+
+      44 |
+      45 |   async goto(url: string): Promise<void> {
+    > 46 |     await this.page.goto(url, {
+         |                     ^
+      47 |       waitUntil: "domcontentloaded",
+      48 |       timeout: 60_000,
+      49 |     });
+        at LoginPage.goto (/Users/apple/ICM/automation/pages/LoginPage.ts:46:21)
+        at openMicrosoftSignIn (/Users/apple/ICM/automation/fixtures/login.fixture.ts:20:34)
+        at /Users/apple/ICM/automation/tests/LoginUser/tenantUserLogin.spec.ts:87:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--21254-the-username-field-is-blank-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--21254-the-username-field-is-blank-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/LoginUser-tenantUserLogin--21254-the-username-field-is-blank-chromium/error-context.md
+
+    attachment #6: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--21254-the-username-field-is-blank-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/LoginUser-tenantUserLogin--21254-the-username-field-is-blank-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:93:5 › TC_TENANT_006: Verify login fails when the password field is blank 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3001/
+    Call log:
+      - navigating to "http://localhost:3001/", waiting until "domcontentloaded"
+
+
+       at ../pages/LoginPage.ts:46
+
+      44 |
+      45 |   async goto(url: string): Promise<void> {
+    > 46 |     await this.page.goto(url, {
+         |                     ^
+      47 |       waitUntil: "domcontentloaded",
+      48 |       timeout: 60_000,
+      49 |     });
+        at LoginPage.goto (/Users/apple/ICM/automation/pages/LoginPage.ts:46:21)
+        at openMicrosoftSignIn (/Users/apple/ICM/automation/fixtures/login.fixture.ts:20:34)
+        at /Users/apple/ICM/automation/tests/LoginUser/tenantUserLogin.spec.ts:98:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--f2301-the-password-field-is-blank-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--f2301-the-password-field-is-blank-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/LoginUser-tenantUserLogin--f2301-the-password-field-is-blank-chromium/error-context.md
+
+    attachment #6: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/LoginUser-tenantUserLogin--f2301-the-password-field-is-blank-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/LoginUser-tenantUserLogin--f2301-the-password-field-is-blank-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [admin-login-chromium] › tests/LoginUser/adminUserLogin.spec.ts (14.4m)
+  Slow test file: [external-login-chromium] › tests/LoginUser/externaluserlogin.spec.ts (13.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  6 failed
+    [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:21:5 › TC_TENANT_001: Verify successful Tenant Portal login with valid credentials @smoke 
+    [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:41:5 › TC_TENANT_002: Verify login fails with an invalid username 
+    [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:55:5 › TC_TENANT_003: Verify login fails with an invalid password 
+    [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:72:5 › TC_TENANT_004: Verify login fails when username and password are blank 
+    [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:82:5 › TC_TENANT_005: Verify login fails when the username field is blank 
+    [chromium] › tests/LoginUser/tenantUserLogin.spec.ts:93:5 › TC_TENANT_006: Verify login fails when the password field is blank 
+  12 passed (40.6m)
+Excel updated 14 Oct 2026, 12:02:06 am: /Users/apple/ICM/automation/outputs/manual-test-cases/LoginUser/externaluserlogin.xlsx
+Excel updated 14 Oct 2026, 12:02:06 am: /Users/apple/ICM/automation/outputs/manual-test-cases/LoginUser/adminUserLogin.xlsx
+Excel updated 14 Oct 2026, 12:02:06 am: /Users/apple/ICM/automation/outputs/manual-test-cases/LoginUser/tenantUserLogin.xlsx
+Excel updated 14 Oct 2026, 12:02:06 am: /Users/apple/ICM/automation/outputs/Test_Run_Report.xlsx
+EXIT=1

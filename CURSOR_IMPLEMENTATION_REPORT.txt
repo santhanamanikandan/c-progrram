@@ -1,0 +1,639 @@
+CURSOR IMPLEMENTATION REPORT
+============================
+ICM Playwright TypeScript framework (c:\ICM\New folder\automation)
+
+This file keeps the history of every enhancement. New enhancements are added
+as a new dated section ABOVE the previous ones. Never delete earlier sections.
+No passwords, tokens, cookies or session data are recorded here.
+
+
+################################################################################
+ENHANCEMENT 2 - 2026-12-04
+Strict enhancement: empty multi-test-case generator, auth-only setup,
+mandatory per-test screenshot
+################################################################################
+
+NOTE: This enhancement was made by reading and editing source code only.
+No command, test or script was executed (see section 8).
+
+
+1. ENHANCEMENT SUMMARY
+----------------------
+- The Create User Story generator now writes exactly N EMPTY test cases
+  (N given by the developer). Each has a unique ID and title, and starts from
+  the already signed-in portal Home Page. It adds no login, navigation, steps,
+  clicks, form filling, dropdown selections or assertions.
+- Authentication is the only automated setup. Admin, External and Tenant each
+  use their own existing auth setup project once, then every test reuses the
+  saved state through the existing portal fixture.
+- The userstory-external project no longer also runs Admin authentication.
+- The mandatory end-of-test screenshot already existed from Enhancement 1 and
+  was inspected and kept unchanged (details in section 6).
+- The earlier scenario catalogue that generated business steps was removed.
+
+
+2. EXACT FILES MODIFIED
+-----------------------
+1) tests/CreateUserStory.js        (modified)
+2) playwright.config.ts            (modified, one project)
+3) README.md                       (modified, text only)
+4) user guide.md                   (modified, text only)
+5) tests/UserStoryScenarios.js     (DELETED - no longer used)
+6) CURSOR_IMPLEMENTATION_REPORT.txt (this section added)
+
+Not modified: utils/ScreenshotUtility.ts, fixtures/* (all), reporters/*,
+tests/all_import.spsc.ts, tests/auth/*, page objects, utils/*, test.config.ts.
+
+
+3. EXACT CHANGES MADE IN EACH FILE
+----------------------------------
+3.1 tests/CreateUserStory.js
+  - Removed: require("./UserStoryScenarios"), selectScenarios(), indent(),
+    the scenario/step/annotation based testCaseTemplate(), and the per-portal
+    imports / fields / assign / openStep entries.
+  - portals now only holds testName, pageFixture and project per portal:
+
+      admin:    adminTest    / adminPage    / userstory-admin
+      external: externalTest / externalPage / userstory-external
+      tenant:   tenantTest   / tenantPage   / userstory-tenant
+
+  - pageTemplate(names): now an empty class that only holds `page`
+    (no invented locators or form methods). It still re-exports the story
+    data function and type, as before.
+  - dataTemplate(names): now an empty data function (no invented fields).
+  - New caseIdFor(names, index) -> TC_<PREFIX>_<NN>.
+  - New testCaseTemplate(names, portal, index): one empty test block.
+  - specTemplate(storyId, title, names, portal, count): one import line from
+    all_import.spsc and N empty test blocks.
+  - main(): uses normalizeCaseCount() and prints the generated IDs.
+  - Unchanged: --cases / --cases= / -n parsing, the prompt for the number,
+    story id and portal handling, and the check that stops before writing
+    when the spec, page or data file already exists (no overwrite).
+
+3.2 playwright.config.ts (project "userstory-external" only)
+    - dependencies: ["external-auth-setup", "admin-auth-setup"]
+    + dependencies: ["external-auth-setup"]
+    + comment: Only the External login runs for External user stories.
+
+3.3 README.md and user guide.md
+    Text updated to describe empty test cases, the portal page fixture, the
+    userstory-external dependency change, and an empty page/data file.
+
+3.4 tests/UserStoryScenarios.js
+    Deleted. It held the business steps and assertions the generator used to
+    write into specs.
+
+
+4. AUTHENTICATION IMPLEMENTATION AND REUSED FIXTURES
+----------------------------------------------------
+No new authentication code. Reused as is:
+
+  Portal    Setup project (runs once)   Setup file                       Fixture used by generated tests
+  admin     admin-auth-setup            tests/auth/admin.auth.setup.ts   adminTest    -> adminPage
+  external  external-auth-setup         tests/auth/external.auth.setup.ts externalTest -> externalPage
+  tenant    tenant-auth-setup           tests/auth/tenant.auth.setup.ts  tenantTest   -> tenantPage
+
+Workflow (all existing):
+  1. The userstory-<portal> project depends on its own setup project, so that
+     setup runs once per run.
+  2. The setup logs in with the configured credentials (LoginUtility).
+  3. The setup waits for the portal Home Page to show.
+  4. The setup saves .auth/<portal>.json and .auth/<portal>-session.json.
+  5. The userstory-<portal> project loads .auth/<portal>.json as storageState,
+     and the portal page fixture restores the saved session storage and
+     opens the portal Home Page before the test body starts.
+Generated tests only destructure the fixture ({ adminPage } and so on). They
+never log in and never navigate.
+
+Dependencies per user story project after this change:
+  userstory-admin    -> admin-auth-setup
+  userstory-external -> external-auth-setup   (Admin dependency removed)
+  userstory-tenant   -> tenant-auth-setup
+
+
+5. TEST CASE GENERATION IMPLEMENTATION
+--------------------------------------
+Command (not run here):
+  npm run create:userstory -- admin US-142 "Applications search" --cases 3
+
+Generated spec shape (admin, 3 cases):
+
+  import { describeUserStory, adminTest as test } from "../../all_import.spsc";
+
+  describeUserStory(test, "US-142", "Applications search", () => {
+    test("TC_US142_01: Test Case 01", async ({ adminPage }) => {
+      // Starts on the signed-in admin Home Page. Write the test steps for TC_US142_01 here.
+    });
+
+    test("TC_US142_02: Test Case 02", async ({ adminPage }) => {
+      // ...
+    });
+
+    test("TC_US142_03: Test Case 03", async ({ adminPage }) => {
+      // ...
+    });
+  });
+
+- Exactly N blocks are written. IDs run TC_<PREFIX>_01 .. TC_<PREFIX>_NN and
+  titles end in "Test Case NN", so every title and ID is unique.
+- Existing files are never overwritten.
+- The developer writes all steps, and can rename the title text after the
+  "TC_..._NN:" prefix. Keep the TC_<PREFIX>_NN prefix: the Excel reporter reads
+  the test case ID from it.
+- The generated page file is an empty class and the data file is an empty
+  function. Both are optional to use.
+
+
+6. SCREENSHOT AND EXCEL REPORTING IMPLEMENTATION
+------------------------------------------------
+Inspected and found already correct, so NOT changed:
+  - utils/ScreenshotUtility.ts: ScreenshotUtility.captureEvidence() reuses the
+    existing capture(); no duplicate utility exists.
+  - fixtures/base.fixture.ts: the auto fixture "automaticTestArtifacts"
+    captures after the test body, for passed and failed results, as long as
+    the page is open and the test is not skipped. All admin, external and
+    tenant fixtures extend this fixture, so every generated test case gets its
+    own screenshot with no code in the test.
+  - The screenshot is attached with testInfo.attach("evidence", image/png),
+    which allure-playwright copies into the test's Allure result.
+  - reporters/excelScreenshotReporter.ts reads the "evidence" attachment from
+    each test's own result and writes it to that test's own row (matched by the
+    TC_<PREFIX>_NN id in the title). A test case added later gets its own row
+    and screenshot the next time it runs. The workbook structure is unchanged.
+  - No fixed wait: only a domcontentloaded wait capped at 5 seconds, which
+    returns as soon as the page has loaded.
+Excel files are still only written when excelUpdate is true or when the
+environment variable EXCEL_UPDATE=true is set (existing behaviour).
+
+
+7. UNRESOLVED ISSUES
+--------------------
+- Nothing was executed, so none of this is tested. Please run the generator
+  once and a generated spec once.
+- A generated test with an empty body has no assertion, so the lint rule
+  playwright/expect-expect (warning level) and the unused-variable rule for the
+  destructured fixture will warn until you add steps.
+- The External fixture (fixtures/externalForm.fixture.ts) opens
+  config.AdminBaseUrl and waits for the "Hello," greeting. That is existing
+  behaviour used by the forms specs and was not changed.
+- Existing External user stories that call openAdminFromAuth now need the
+  Admin session to exist already: run "--project=admin-auth-setup" once before
+  them (they no longer trigger Admin login automatically).
+- Earlier External specs (e.g. tests/userstory/external/US-142-*.spec.ts) and
+  other existing specs were not changed.
+- Page and data files from older generated stories were not touched.
+- The older Enhancement 1 section below mentions the scenario catalogue,
+  validation runs and sample stories; that history is kept as written, but the
+  catalogue (tests/UserStoryScenarios.js) no longer exists.
+
+
+8. CONFIRMATION
+---------------
+No commands, tests, installs, builds, linters or scripts were executed for this
+enhancement. Only files were read and edited. No passwords, cookies, tokens or
+session data appear in this report.
+
+
+################################################################################
+ENHANCEMENT 1 - 2026-12-04
+Multiple test case generation + mandatory screenshot evidence
+################################################################################
+
+
+A. ENHANCEMENT OVERVIEW
+-----------------------
+Name:
+  Multiple test case generation for user stories and mandatory end-of-test
+  screenshot evidence.
+
+Objective:
+  1. A developer can ask the user story generator for N test cases and gets
+     exactly N distinct, independent test cases (Admin, External or Tenant).
+  2. Every executed test ends with one separate full-page screenshot that is
+     attached to its Playwright result, and therefore reaches Allure and the
+     Excel report, without a long fixed delay.
+
+What was implemented:
+  - tests/CreateUserStory.js accepts --cases N (also --cases=N and -n N) and
+    prompts for the number when run in a terminal. It writes N test() blocks
+    into the one story spec.
+  - tests/UserStoryScenarios.js (new) holds the scenario catalogue per portal
+    (admin 18, external 7, tenant 6). The generator takes the first N.
+  - utils/ScreenshotUtility.ts gained captureEvidence(); the 2-minute fixed
+    wait before the evidence screenshot was removed (now 0 ms by default,
+    optional env override).
+  - fixtures/base.fixture.ts uses ScreenshotUtility.captureEvidence().
+  - playwright.config.ts: the Excel reporter now always embeds the evidence
+    screenshot, and EXCEL_UPDATE=true can switch the Excel reporter on for one
+    run.
+  - README.md and "user guide.md" describe the new behaviour.
+
+
+B. MODIFIED FILES
+-----------------
+1) utils/ScreenshotUtility.ts
+   Why: reuse the existing utility for the mandatory evidence screenshot and
+        remove the unnecessary 120 second delay.
+   Changes:
+     - EVIDENCE_SCREENSHOT_HOLD_MS changed from a fixed 120_000 to 0 by
+       default; it can be set with the EVIDENCE_SCREENSHOT_HOLD_MS environment
+       variable (milliseconds).
+     - New exported constant EVIDENCE_ATTACHMENT_NAME = "evidence".
+     - New static method ScreenshotUtility.captureEvidence(page, testInfo).
+     - capture() and the private takeShot() are unchanged.
+
+2) fixtures/base.fixture.ts
+   Why: the automatic fixture already captured "evidence" but waited for
+        EVIDENCE_SCREENSHOT_HOLD_MS (2 minutes) and called capture() directly.
+   Changes:
+     - Wait for domcontentloaded is capped at 5 s (was 30 s).
+     - The hold wait only runs when EVIDENCE_SCREENSHOT_HOLD_MS > 0.
+     - Calls ScreenshotUtility.captureEvidence(page, testInfo).
+     - setTimeout for the after-test phase is Math.max(testInfo.timeout,
+       90_000 + hold) instead of a fixed 240_000.
+     - attachFailureContext logic is unchanged.
+
+3) playwright.config.ts
+   Why: make sure the Excel report always carries the mandatory screenshot and
+        allow the Excel reporter to be switched on without editing the file.
+   Changes:
+     - excelUpdate = process.env.EXCEL_UPDATE === "true"  (default stays false)
+     - Excel reporter options are now { screenshot: true } instead of
+       { screenshot }.
+     - The "screenshot" constant (false) now only controls Playwright's own
+       built-in per-test screenshot; its comment was rewritten.
+
+4) tests/CreateUserStory.js
+   Why: support N test cases per story.
+   Changes:
+     - require("./UserStoryScenarios").
+     - namesFor() also returns prefix (e.g. US142) used in TC ids.
+     - dataTemplate() adds unknownReference to generated data files.
+     - Admin page template gets "services: bascserviesActions" (existing
+       action class exported by tests/all_import.spsc.ts).
+     - New: selectScenarios, indent, testCaseTemplate, new specTemplate,
+       normalizeCaseCount, takeCaseCount; readInputs and main updated.
+
+5) README.md           - screenshot section, user story section, Excel section.
+6) user guide.md       - user story section and Excel section.
+
+Not modified (reused as is): reporters/excelScreenshotReporter.ts,
+tests/all_import.spsc.ts, all fixtures other than base.fixture.ts, all page
+objects and actions, utils/TestDataGenerator.ts, test.config.ts, auth setup files.
+
+
+C. NEW FILES
+------------
+- tests/UserStoryScenarios.js
+    Scenario catalogue used by tests/CreateUserStory.js. Not matched by
+    Playwright's testMatch, so it is never run as a test.
+- CURSOR_IMPLEMENTATION_REPORT.txt
+    This report.
+
+
+D. DELETED FILES
+----------------
+No project files were deleted.
+Temporary sample stories created only to check the generator (US-9001 admin,
+US-9002 external, US-9003 tenant: spec, page and data files, plus the generated
+outputs/manual-test-cases/userstory/admin/US-9001-... workbook and screenshots)
+were created and then removed again. outputs/Test_Run_Report.xlsx was restored
+from a copy taken before the verification run.
+
+
+E. IMPLEMENTATION DETAILS
+-------------------------
+
+E1. utils/ScreenshotUtility.ts (new/changed parts)
+
+    function readEvidenceHoldMs(): number {
+      const value = Number(process.env.EVIDENCE_SCREENSHOT_HOLD_MS);
+      return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+    }
+
+    export const EVIDENCE_SCREENSHOT_HOLD_MS = readEvidenceHoldMs();
+
+    /** Attachment name the Excel reporter and Allure use for end-of-test evidence. */
+    export const EVIDENCE_ATTACHMENT_NAME = "evidence";
+
+    static async captureEvidence(page: Page, testInfo: TestInfo): Promise<boolean> {
+      if ((testInfo.status ?? "passed") === "skipped" || page.isClosed()) return false;
+
+      try {
+        await this.capture(page, testInfo, EVIDENCE_ATTACHMENT_NAME, true);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+E2. fixtures/base.fixture.ts (automaticTestArtifacts, after await use())
+
+    if ((testInfo.status ?? "passed") === "skipped" || page.isClosed()) return;
+
+    testInfo.setTimeout(Math.max(testInfo.timeout, 90_000 + EVIDENCE_SCREENSHOT_HOLD_MS));
+    await page
+      .waitForLoadState("domcontentloaded", { timeout: 5_000 })
+      .catch(() => undefined);
+    if (EVIDENCE_SCREENSHOT_HOLD_MS > 0) {
+      await page.waitForTimeout(EVIDENCE_SCREENSHOT_HOLD_MS).catch(() => undefined);
+    }
+
+    await ScreenshotUtility.captureEvidence(page, testInfo);
+
+    if (testInfo.status !== testInfo.expectedStatus) {
+      await attachFailureContext(
+        testInfo,
+        page.isClosed() ? "Page was closed" : page.url(),
+      ).catch(() => undefined);
+    }
+
+E3. playwright.config.ts
+
+    const excelUpdate = process.env.EXCEL_UPDATE === "true";
+    const screenshot = false;   // Playwright built-in screenshot only
+    ...
+    if (excelUpdate) {
+      reporters.push([
+        "./reporters/excelScreenshotReporter.ts",
+        // The evidence screenshot is mandatory, so the Excel report always embeds it.
+        { screenshot: true },
+      ]);
+    }
+
+E4. tests/CreateUserStory.js - option parsing
+
+    function normalizeCaseCount(value) {
+      const text = String(value).trim();
+      if (!/^\d+$/.test(text) || Number(text) < 1) {
+        throw new Error(`Number of test cases must be a whole number of 1 or more. Got "${value}".`);
+      }
+      return Number(text);
+    }
+
+    // Removes --cases N, --cases=N, or -n N from args and returns the count.
+    function takeCaseCount(args) { ... }
+
+    readInputs():
+      - takes the count first (takeCaseCount(args)).
+      - If story number and title are given and no count is given, it asks
+        "Number of test cases [1]:" only when stdin is a terminal; otherwise 1.
+      - Portal is still only asked for when story number/title were missing
+        (unchanged behaviour).
+
+    main():
+      const selected = selectScenarios(portal, normalizeCaseCount(inputs.caseCount));
+      // checked BEFORE any file is written; existing-file check is unchanged,
+      // so existing story files are never overwritten.
+
+    function selectScenarios(portal, count) {
+      const available = scenarios[portal];
+      if (count > available.length) {
+        throw new Error(`The ${portal} portal has ${available.length} distinct test case scenarios. Requested ${count}. Ask for ${available.length} or fewer.`);
+      }
+      return available.slice(0, count);
+    }
+
+E5. tests/CreateUserStory.js - generated test case shape
+
+    Each case is a test() with an id TC_<PREFIX>_<NN> in the title (the Excel
+    reporter already reads ids of the form TC_XXX_NN), three annotations that
+    the Excel reporter already reads (description, testData, expectedResult),
+    and test.step blocks (the Excel reporter writes step titles into Test Steps).
+    Example of generated output (admin, case 1):
+
+      test(
+        "TC_US9001_01: Administrator workspace is shown after sign in",
+        {
+          annotation: [
+            { type: "description", description: "Verify the saved Admin session opens ICM in the Administrator workspace." },
+            { type: "testData", description: "Saved Admin session. No form input." },
+            { type: "expectedResult", description: "The Administrator workspace is selected and the user is not redirected to the sign-in page." },
+          ],
+        },
+        async ({ page }) => {
+          const form = new US9001AdminApplicationsChecksPage(page);
+
+          await test.step("Open the Admin portal with the saved session", async () => {
+            await openFromAuth(page, "admin");
+          });
+
+          await test.step("Switch to the Administrator workspace", async () => {
+            await form.home.switchToAdministratorWorkspace();
+          });
+
+          await test.step("Confirm the Administrator workspace is selected", async () => {
+            await expect(form.home.workspaceDropdown).toContainText("Administrator");
+            await expect(page).not.toHaveURL(/login/i);
+          });
+        },
+      );
+
+    Every case opens the portal itself with the existing openFromAuth(), so
+    cases are independent and can run in any order.
+
+E6. tests/UserStoryScenarios.js - catalogue (all use existing page objects)
+
+    admin (18):
+      01 Administrator workspace is shown after sign in
+         (HomeActions.switchToAdministratorWorkspace, workspaceDropdown)
+      02 Applications page shows the search filters and results table
+         (bascserviesActions.expectApplicationFilters,
+          AdminApplicationsActions.validateApplicationsPage)
+      03 Applications search with no criteria shows the validation message
+         (AdminApplicationsActions.search / validateSearchValidationMessage)
+      04 Applications search by an unknown reference returns no results
+         (searchByReference / validateNoApplicationExists, data.unknownReference)
+      05 Applications Clear button resets the search filters
+         (bascserviesActions.clearApplicationFilters + toHaveValue/toBeEnabled)
+      06-18 One case per module opened with AdminModulesActions.open():
+         Work Allocation, Cases, Clients, Claims, Users, External Users,
+         Providers, Teams, Notifications, Settings, Calendar, Audit Logs, Account
+    external (7):
+      greeting, New Application button, applications table columns
+      (expectApplicationColumns), Refresh control visible, table after refresh,
+      session survives reload, page title
+    tenant (6):
+      Tenants heading (expectDashboard), no sign-in redirect, Refresh control
+      visible, dashboard after refresh, session survives reload, page title
+
+    Requesting more cases than a portal has stops the script before writing.
+    Tenant maximum is therefore 6, external 7, admin 18.
+
+E7. Data file template addition (tests/CreateUserStory.js dataTemplate)
+
+      unknownReference: TestDataGenerator.getUniqueText("NOREF"),
+
+    Existing generated data files are not touched.
+
+E8. Admin page template (portals.admin in tests/CreateUserStory.js)
+
+      imports: ... bascserviesActions ...
+      fields : readonly services: bascserviesActions;
+      assign : this.services = new bascserviesActions(page);
+
+Usage:
+    npm run create:userstory -- admin US-142 "Applications search" --cases 5
+    $env:EVIDENCE_SCREENSHOT_HOLD_MS = 5000     (optional, per shell)
+    $env:EXCEL_UPDATE = "true"                  (optional, writes Excel for one run)
+
+
+F. AUTHENTICATION CHANGES
+-------------------------
+None. The Admin, External and Tenant mechanisms were reused unchanged:
+generated specs call the existing openFromAuth(page, portal) from
+tests/all_import.spsc.ts, and the existing userstory-admin / userstory-external
+/ userstory-tenant projects in playwright.config.ts supply the saved storage
+state. No new login code, fixtures or credentials were added.
+
+
+G. SCREENSHOT IMPLEMENTATION
+----------------------------
+Where capture happens:
+  fixtures/base.fixture.ts, fixture "automaticTestArtifacts" (auto: true),
+  after the test body (after await use()). All admin/external/tenant fixtures
+  extend base.fixture, so every generated story test is covered.
+Utility used:
+  utils/ScreenshotUtility.ts -> ScreenshotUtility.captureEvidence() ->
+  capture() (full page, animations disabled, falls back to a viewport shot if
+  the full-page shot fails).
+Failed tests:
+  Captured as well. The fixture teardown runs for passed, failed, timed out
+  and interrupted results; only status "skipped" and closed pages are skipped.
+  Capture errors are swallowed so they cannot change the test outcome. For a
+  failed test the existing "failure-context" JSON attachment is still added.
+Allure:
+  The PNG is attached with testInfo.attach("evidence", image/png). The
+  allure-playwright reporter (already in playwright.config.ts) copies it into
+  allure-results as an attachment on that test.
+Excel:
+  reporters/excelScreenshotReporter.ts (unchanged) picks the attachment named
+  "evidence" in onTestEnd, copies it to
+  outputs/manual-test-cases/<spec path>/screenshots/<spec name>/<TC id>.png
+  and embeds it in the Screenshot column. playwright.config.ts now passes
+  { screenshot: true } so it is always embedded when the reporter is enabled.
+Delay:
+  No fixed wait any more (was 120 s). Only a capped 5 s wait for
+  domcontentloaded. EVIDENCE_SCREENSHOT_HOLD_MS can add a wait if needed.
+
+
+H. VALIDATION RESULTS (actual, not assumed)
+-------------------------------------------
+npm run validate
+  - Baseline, before my changes: FAILED. lint reported 3 errors
+    (playwright/valid-title "should not have duplicate prefix") in
+    tests/doem/Notificationtab.spec.ts, tests/doem/baschome&servies.spec.ts and
+    tests/doem/bascservies.spec.ts. These are untracked scratch files that were
+    already in the working tree. 87 warnings.
+  - After my changes: a full "npm run validate" result was NOT captured (the
+    command was aborted when the session was stopped). It is expected to still
+    fail on the same 3 pre-existing errors; this was not confirmed by a
+    completed run. Please run it once.
+  - Partial checks after my changes:
+      * tsc --noEmit: the only errors reported were in tests/doem/* (36, all
+        pre-existing "Cannot find name page3" style errors in scratch files).
+        No errors in changed files.
+      * eslint on the changed/generated files: 0 errors (warnings only on
+        generated sample specs; the two "Test has no assertions" warnings were
+        then fixed in the scenario catalogue).
+      * playwright test --list (userstory projects) listed the 15 generated
+        sample tests (5 admin, 5 external, 5 tenant) with the expected
+        TC_US900x_01..05 titles.
+
+Test case generation verification
+  - Generator run with --cases 5, --cases=5 and -n 5 for admin, external and
+    tenant: each produced exactly 5 test() blocks with distinct titles.
+  - --cases 7 on tenant: refused with "The tenant portal has 6 distinct ...
+    Ask for 6 or fewer." and no files written.
+  - --cases 0: refused with a clear message.
+  - No count with story number and title given (non-terminal): produced 1 case.
+  The sample stories were removed afterwards (see D).
+
+Relevant Playwright test execution (admin sample story, 5 cases, project
+userstory-admin, --no-deps, saved Admin session):
+  Run 1: 01 passed, 02 failed, 03 passed, 04 passed, 05 failed.
+         02 and 05 failed because my first version of those scenarios did not
+         click "Show filters" first. Both scenarios were rewritten to reuse
+         bascserviesActions (expectApplicationFilters / clearApplicationFilters).
+  Run 2 (after the fix): 01 passed, 02 passed. 03 timed out waiting for the
+         workspace dropdown; 04 and 05 failed with net::ERR_NAME_NOT_RESOLVED
+         (the machine lost DNS during the run).
+  Run 3 (03-05 only, network back): all three timed out; the evidence image
+         shows an empty white page, i.e. the ICM app did not render for the
+         saved session.
+  Therefore: scenario 05 (rewritten version) has NEVER passed in a run, and
+  03/04 passed only in run 1. These failures were not investigated further
+  because the app was not rendering. The External (US-9002) and Tenant
+  (US-9003) sample stories were NOT executed successfully (an External run was
+  started and then stopped on request). Nothing is claimed about them.
+
+Screenshot attachment verification (from allure-results of the runs above)
+  - All 13 results of the admin story runs (passed, failed and broken) contain
+    exactly one attachment named "evidence" (image/png) whose file exists.
+  - Passed tests show the real page (for example the Administrator dashboard).
+    Failed tests where the app did not render show a blank page, which is
+    still captured.
+  - One evidence PNG per test result. Test durations in these runs were
+    dominated by slow page loads of the app, so they do not prove timing.
+Allure and Excel reporting
+  - Allure: evidence attachments present in allure-results (above). The Allure
+    HTML report was not generated or opened.
+  - Excel (EXCEL_UPDATE=true): workbook for the admin story had 5 rows with ids
+    TC_US9001_01..05, scenario titles, expected results from the annotations,
+    step titles from test.step, Pass/Fail from the run (01 and 02 Pass, 03-05
+    Fail in the last run), and 5 embedded images; 5 PNG files were written to
+    the screenshots folder. The workbook and screenshots were then removed.
+
+
+I. ISSUES AND LIMITATIONS
+-------------------------
+- npm run validate does not pass in this working tree because of the 3 lint
+  errors and 36 TypeScript errors in untracked scratch files under tests/doem/
+. They were not changed. A completed
+  validate run after my changes is still needed.
+- Generated scenarios for admin 03, 04 (passed once) and 05 (never passed), all
+  of external and all of tenant were not confirmed against the live app.
+  Locator and behaviour assumptions, for example the tenant "Refresh dashboard"
+  button and the External "Refresh dashboard" behaviour, need a manual run.
+- The generated cases are generic portal checks. Developers should edit them to
+  match the real user story.
+- The External saved session in .auth was old; an external auth setup run is
+  needed before the External story can run. Tenant and Admin may also need
+  fresh logins (Microsoft sign-in can need manual interaction).
+- Evidence is captured only for the test's own "page" fixture. Pages opened in
+  a separate browser context (for example openAdminFromAuth) are not captured.
+- A test that is skipped, or whose page is already closed, gets no evidence.
+- reporters/excelScreenshotReporter.ts is unchanged. README text describing
+  "US-142-01" style TC ids does not match the reporter code, which uses ids from
+  the test title (TC_XXX_NN) - generated cases use that format. Pre-existing.
+- Running the tests left generated artifacts in allure-results, test-results
+  and playwright-report. Those folders are ignored per README guidance.
+- Another file, tests/userstory/admin/1239-example.spec.ts, appeared in the
+  working tree during the session. It was not created or changed by this work.
+
+
+J. REVIEW INSTRUCTIONS
+----------------------
+Please inspect:
+1) utils/ScreenshotUtility.ts
+     - captureEvidence(), readEvidenceHoldMs(), EVIDENCE_ATTACHMENT_NAME
+2) fixtures/base.fixture.ts
+     - fixture "automaticTestArtifacts": skip rules, timeout, no fixed delay,
+       call to ScreenshotUtility.captureEvidence, failure-context unchanged
+3) playwright.config.ts
+     - excelUpdate (EXCEL_UPDATE), { screenshot: true } for the Excel reporter
+4) tests/CreateUserStory.js
+     - takeCaseCount, normalizeCaseCount, readInputs (prompt rules),
+       selectScenarios, testCaseTemplate, specTemplate, main()
+       (count validated before any file is written)
+5) tests/UserStoryScenarios.js
+     - distinctness of scenarios, the use of only existing page objects, the
+       assertions in each scenario
+6) reporters/excelScreenshotReporter.ts (unchanged) - pickEvidence() and
+   publishScreenshot() show how "evidence" reaches Excel.
+7) README.md "Screenshots" and "User story tests" sections.
+
+
+################################################################################
+END OF REPORT
+################################################################################
